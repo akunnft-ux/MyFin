@@ -1,54 +1,54 @@
-# MyFin — Catatan Keuangan (HTML+JS+CSS murni · Turso · GitHub Pages)
+# MyFin — Finance Tracker (Pure HTML+JS+CSS · Turso · GitHub Pages)
 
-Single-user, tanpa login. Cocok untuk pemakaian pribadi.
+Single-user, no login. Ideal for personal use.
 
-## 1. Struktur
+## 1. Structure
 ```
 MyFin/
 ├── index.html
 ├── css/styles.css
-├── js/turso.js   (client libSQL HTTP /v2/pipeline)
-├── js/app.js     (CRUD + laporan harian/mingguan/bulanan + klik tanggal)
+├── js/turso.js   (libSQL HTTP /v2/pipeline client library)
+├── js/app.js     (CRUD + daily/weekly/monthly reports + date click)
 ├── sql/schema.sql
 ├── docs/PRD.md
 ├── docs/architecture.md
 └── .github/workflows/deploy.yml
 ```
 
-## 2. Setup Turso (5 menit)
-1. Install CLI: `curl -sSf https://get.tur.so/install.sh | bash`
-2. `turso auth login` (atau signup via dashboard.turso.com)
+## 2. Turso Setup (5 minutes)
+1. Install the CLI: `curl -sSf https://get.tur.so/install.sh | bash`
+2. `turso auth login` (or sign up at dashboard.turso.com)
 3. `turso db create myfin`
-4. `turso db show myfin --url` → dapat `https://xxx.turso.io`
-5. `turso db tokens create myfin` → dapat token
-6. Terapkan schema: `turso db shell myfin < sql/schema.sql`
-   atau paste `sql/schema.sql` di Dashboard > SQL Editor.
-7. Jalankan lokal: `python3 -m http.server 8000` di folder `MyFin/`, buka `http://localhost:8000`
-   (buka via http, jangan `file://` agar `fetch('sql/schema.sql')` untuk tombol Init jalan).
-8. Di webapp > Pengaturan Turso: paste URL + token → Simpan & Tes Koneksi.
-   Token hanya tersimpan di localStorage browser, tidak ikut ke git/Pages.
+4. `turso db show myfin --url` → get `https://xxx.turso.io`
+5. `turso db tokens create myfin` → get a token
+6. Apply the schema: `turso db shell myfin < sql/schema.sql`
+   or paste `sql/schema.sql` in Dashboard > SQL Editor.
+7. Run locally: `python3 -m http.server 8000` inside the `MyFin/` folder, then open `http://localhost:8000`
+   (open over http, not `file://`, so `fetch('sql/schema.sql')` works for the Init button).
+8. In the web app > Turso Settings: paste the URL + token → Save & Test Connection.
+   The token is stored only in the browser's localStorage and is never committed to git/Pages.
 
-## 3. Deploy GitHub Pages
-1. `git init` di folder ini (atau copy ke repo baru), commit, push ke GitHub branch `main`.
+## 3. Deploy to GitHub Pages
+1. `git init` in this folder (or copy it to a new repo), commit, and push to the `main` branch on GitHub.
 2. Repo > Settings > Pages > Source: **GitHub Actions**.
-3. Push → workflow `Deploy to GitHub Pages` jalan otomatis.
-4. Buka URL Pages, isi URL+token Turso di Pengaturan (per perangkat/browser).
+3. Push → the `Deploy to GitHub Pages` workflow runs automatically.
+4. Open the Pages URL and enter your Turso URL + token in Settings (per device/browser).
 
-> Alternatif manual tanpa Actions: Settings > Pages > Deploy from branch > `main` / root.
+> Manual alternative without Actions: Settings > Pages > Deploy from branch > `main` / root.
 
-## 4. Fitur
-- Tambah pemasukan/pengeluaran (nominal, tanggal, kategori, catatan).
-- Edit (tombol Edit per baris → form terisi → Update / Batal Edit) & hapus (konfirmasi).
-- Ringkasan: net hari ini, net periode (harian/mingguan Senin–Minggu/bulanan), total saldo.
-- Tabel periode + filter tipe + search; klik baris → rincian tanggal.
-- Mode lokal otomatis bila Turso belum dikonfigurasi (data di localStorage).
+## 4. Features
+- Add income/expenses (amount, date, category, note).
+- Edit (Edit button per row → form populated → Update / Cancel Edit) and delete (with confirmation).
+- Summary: net for today, net for the period (daily/weekly Monday–Sunday/monthly), total balance.
+- Period table + type filter + search; click a row → date breakdown.
+- Automatic local mode when Turso is not configured (data stored in localStorage).
 
-## 5. Keamanan (penting)
-- Tanpa login + Pages statis = token Turso ada di browser user. Ini OK untuk **pemakaian pribadi single-user**,
-  JANGAN dipakai untuk multi-user / data sensitif bersama.
-- Jangan hardcode token di `js/*.js` atau HTML. Jangan commit token.
-- Untuk multi-user kelak: tambah proxy (Cloudflare Worker) + auth, token Turso simpan server-side.
+## 5. Security (important)
+- No login + static Pages = the Turso token lives in the user's browser. This is fine for
+  **single-user personal use**; do **not** use it for multi-user or shared sensitive data.
+- Never hardcode the token in `js/*.js` or HTML. Never commit a token.
+- For future multi-user support: add a proxy (Cloudflare Worker) + authentication and keep the Turso token server-side.
 
-## 6. Batasan
-- `fetch('sql/schema.sql')` butuh http(s), tidak jalan di `file://`. Untuk init schema bisa juga via CLI (langkah 6).
-- Limit default query 2000 baris terakhir — cukup untuk keuangan pribadi.
+## 6. Limitations
+- `fetch('sql/schema.sql')` requires http(s) and does not work on `file://`. You can also initialize the schema via the CLI (step 6).
+- Default query limit of the last 2000 rows — sufficient for personal finance.
